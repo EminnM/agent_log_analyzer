@@ -2,7 +2,7 @@
 
 An end-to-end interaction trace replay tool and behavior analysis engine designed to parse, study, and visualize AI agent execution logs. 
 
-This project consists of a Python analytics backend and a premium, responsive Web UI dashboard which allows developers and researchers to play back trajectories step-by-step, inspect agent reasoning/commands, track errors, and detect anomalous interaction loops.
+This project consists of a Python analytics backend and a responsive Web UI dashboard which allows developers and researchers to play back trajectories step-by-step, inspect agent reasoning/commands, track errors, and detect anomalous interaction loops.
 
 ---
 
