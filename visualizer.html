@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Trajectory Inspector</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Tiered Elevation Theme Colors */
+            --bg-deep: #070913; /* Page Background */
+            --bg-surface: rgba(13, 17, 33, 0.75); /* Header, Sidebar, Control bar */
+            --bg-card: rgba(22, 28, 54, 0.45); /* Main panels */
+            --bg-card-header: rgba(30, 39, 73, 0.4); /* Panel headers */
+            --bg-code: #03060f; /* Terminal / Code sections */
+            
+            --panel-border: rgba(255, 255, 255, 0.06);
+            --panel-border-hover: rgba(99, 102, 241, 0.35);
+            
+            /* Strict Semantic Coloring System */
+            --color-ai: #d946ef; /* Magenta/Pink: AI Agent content */
+            --color-ai-glow: rgba(217, 70, 239, 0.2);
+            
+            --color-env: #06b6d4; /* Cyan: Environment content */
+            --color-env-glow: rgba(6, 182, 212, 0.2);
+            
+            --color-system: #6366f1; /* Indigo */
+            --color-system-glow: rgba(99, 102, 241, 0.2);
+            
+            --color-success: #10b981; /* Emerald */
+            --color-fail: #f43f5e; /* Rose */
+            --color-fail-glow: rgba(244, 63, 94, 0.25);
+            
+            --color-interactive: #8b5cf6; /* Violet */
+            --color-interactive-glow: rgba(139, 92, 246, 0.25);
+            
+            /* Gold/Yellow color strictly for Active Step indicator */
+            --color-active: #eab308;
+            --color-active-glow: rgba(234, 179, 8, 0.35);
+            
+            --text-main: #f8fafc;
+            --text-subtitle: #cbd5e1;
+            --text-muted: #64748b;
+            
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            
+            --shadow-elevation: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Global Custom Scrollbars solution */
+        *::-webkit-scrollbar {
+            width: 5px !important;
+            height: 5px !important;
+        }
+        *::-webkit-scrollbar-track {
+            background: transparent !important;
+        }
+        *::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08) !important;
+            border-radius: 10px !important;
+        }
+        *::-webkit-scrollbar-thumb:hover {
+            background: var(--color-interactive) !important;
+        }
+        * {
+            scrollbar-width: thin !important;
+            scrollbar-color: rgba(255, 255, 255, 0.08) transparent !important;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 20% 90%, rgba(6, 182, 212, 0.08) 0%, transparent 45%);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 10;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .header-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--color-interactive), var(--color-ai));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+            position: relative;
+        }
+
+        .header-logo::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: calc(var(--radius-lg) + 2px);
+            background: linear-gradient(135deg, var(--color-interactive), var(--color-ai));
+            z-index: -1;
+            opacity: 0.5;
+            filter: blur(4px);
+        }
+
+        .header-logo svg {
+            width: 24px;
+            height: 24px;
+            fill: #ffffff;
+        }
+
+        .header-title-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        header h1 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-subtitle);
+            opacity: 0.8;
+        }
+
+        /* View Switcher Tabs */
+        .view-switcher {
+            display: flex;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 3px;
+            gap: 4px;
+        }
+
+        .view-switch-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-subtitle);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.45rem 1rem;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .view-switch-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .view-switch-btn.active {
+            background: var(--color-interactive);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(139, 92, 246, 0.2);
+        }
+
+        .view-switch-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--color-env);
+            background: rgba(6, 182, 212, 0.05);
+            padding: 0.3rem 0.8rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(6, 182, 212, 0.15);
+        }
+
+        /* Interactive badge style */
+        .interactive-badge {
+            transition: all 0.25s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .interactive-badge:hover {
+            background: rgba(6, 182, 212, 0.15);
+            border-color: var(--color-env);
+            box-shadow: 0 0 10px var(--color-env-glow);
+            color: #ffffff;
+        }
+
+        /* Workspace Grid */
+        .workspace {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 74px);
+            overflow: hidden;
+        }
+
+        /* Sidebar Trajectory List */
+        .sidebar {
+            width: 360px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 4px 0 30px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+        }
+
+        .sidebar-header {
+            padding: 1.25rem 1.5rem 0.75rem 1.5rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-family: var(--font-code);
+        }
+
+        /* Sidebar Search & Filter Panel */
+        .sidebar-search-block {
+            padding: 0 1.5rem 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-container svg {
+            position: absolute;
+            left: 10px;
+            width: 14px;
+            height: 14px;
+            fill: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 0.5rem 0.75rem 0.5rem 2rem;
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--color-interactive);
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.15);
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .filter-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+        }
+
+        .filter-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.35rem 0;
+            cursor: pointer;
+            border-radius: calc(var(--radius-sm) - 2px);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .filter-tab:hover {
+            color: var(--text-subtitle);
+        }
+
+        .filter-tab.active {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        }
+
+        .trajectory-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.75rem 0;
+        }
+
+        .trajectory-item {
+            margin: 0.35rem 0.75rem;
+            padding: 1.1rem 1.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.01);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .trajectory-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .trajectory-item.active {
+            background: rgba(139, 92, 246, 0.06);
+            border-color: rgba(139, 92, 246, 0.25);
+            box-shadow: 
+                inset 0 0 12px rgba(139, 92, 246, 0.04), 
+                0 8px 24px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .trajectory-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15%;
+            height: 70%;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--color-interactive), var(--color-ai));
+            border-radius: 0 4px 4px 0;
+        }
+
+        .trajectory-item h3 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-subtitle);
+            letter-spacing: -0.01em;
+            word-break: break-all;
+            transition: color 0.2s ease;
+        }
+
+        .trajectory-item.active h3 {
+            color: #ffffff;
+        }
+
+        .trajectory-item-extra {
+            display: flex;
+            gap: 0.8rem;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .trajectory-item-extra span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .trajectory-item-extra svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+        }
+
+        .trajectory-item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 0.22rem 0.6rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.6rem;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.08);
+            color: var(--color-success);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+        }
+
+        .badge-fail {
+            background: rgba(244, 63, 94, 0.08);
+            color: var(--color-fail);
+            border: 1px solid rgba(244, 63, 94, 0.15);
+        }
+
+        .badge-steps {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-subtitle);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        /* Controls bar */
+        .controls {
+            padding: 0.75rem 2rem;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .navigation-cluster {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-segment {
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn {
+            width: 100px;
+            cursor: pointer;
+            gap: 0.4rem;
+            padding: 0 0.5rem;
+        }
+
+        .nav-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .nav-btn:active:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+        .nav-counter {
+            padding: 0 1.25rem;
+            border-left: 1px solid var(--panel-border);
+            border-right: 1px solid var(--panel-border);
+            color: var(--text-subtitle);
+            letter-spacing: 0.03em;
+            font-size: 0.78rem;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        /* Autoplay Cluster */
+        .autoplay-cluster {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .play-btn {
+            height: 30px;
+            width: 36px;
+            border: none;
+            background: transparent;
+            color: var(--text-subtitle);
+            border-radius: calc(var(--radius-md) - 2px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .play-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .play-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .play-btn.active {
+            color: var(--color-success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .speed-select {
+            height: 30px;
+            background: transparent;
+            border: none;
+            color: var(--text-subtitle);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0 0.5rem;
+            outline: none;
+            cursor: pointer;
+            border-radius: calc(var(--radius-md) - 2px);
+        }
+
+        .speed-select:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .speed-select option {
+            background: var(--bg-deep);
+            color: var(--text-main);
+        }
+
+        .keyboard-hint {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .kbd-key {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+            padding: 0.1rem 0.35rem;
+            font-family: var(--font-code);
+            font-size: 0.65rem;
+            color: var(--text-subtitle);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Inspector Layout */
+        .inspector {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            padding: 1.25rem 2rem;
+            overflow: hidden;
+        }
+
+        .inspector-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-elevation);
+            height: 100%;
+            transition: border-color 0.25s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .inspector-panel:focus-within {
+            border-color: var(--panel-border-hover);
+        }
+
+        .panel-header {
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-card-header);
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header-role {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-family: var(--font-display);
+            color: var(--text-main);
+            letter-spacing: 0.02em;
+        }
+
+        .role-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .role-indicator.role-ai {
+            background-color: var(--color-ai);
+            box-shadow: 0 0 8px var(--color-ai-glow);
+        }
+
+        .role-indicator.role-user {
+            background-color: var(--color-env);
+            box-shadow: 0 0 8px var(--color-env-glow);
+        }
+
+        .role-indicator.role-system {
+            background-color: var(--color-system);
+            box-shadow: 0 0 8px var(--color-system-glow);
+        }
+
+        /* Panel Tabs: Visual vs JSON */
+        .panel-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+        }
+
+        .panel-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            cursor: pointer;
+            border-radius: calc(var(--radius-sm) - 2px);
+            transition: all 0.2s ease;
+        }
+
+        .panel-tab:hover {
+            color: var(--text-subtitle);
+        }
+
+        .panel-tab.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        /* Panel Body Content Viewports */
+        .panel-body {
+            flex: 1;
+            padding: 1.25rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        .scrollable-body-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            min-height: 0;
+        }
+
+        /* Visual styling */
+        .thought-content {
+            font-size: 0.95rem;
+            color: var(--text-subtitle);
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .command-code {
+            font-family: var(--font-code);
+            background: var(--bg-code);
+            border: 1px solid rgba(219, 70, 239, 0.15);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            color: #f472b6;
+            white-space: pre-wrap;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            border-left: 3px solid var(--color-ai);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .observation-content {
+            font-family: var(--font-code);
+            background: var(--bg-code);
+            border: 1px solid rgba(6, 182, 212, 0.15);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            text-align: left !important;
+            border-left: 3px solid var(--color-env);
+            word-break: break-word !important;
+            overflow-wrap: break-word !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .observation-error {
+            border-color: rgba(244, 63, 94, 0.2);
+            border-left-color: var(--color-fail);
+            background: rgba(244, 63, 94, 0.01);
+        }
+
+        .error-tag {
+            color: var(--color-fail);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* Audit all rendering paths: ensure every single block inside has left alignment */
+        .observation-content *,
+        .thought-content * {
+            text-align: left !important;
+            justify-content: flex-start !important;
+            align-items: flex-start !important;
+        }
+
+        /* Raw JSON tab styling */
+        .raw-json-container {
+            flex: 1;
+            background: var(--bg-code);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            overflow-y: auto;
+            font-family: var(--font-code);
+            font-size: 0.75rem;
+            color: #a7f3d0; /* Soft green */
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        /* System prompt layout inside visual tab */
+        .system-prompt-card {
+            background: rgba(99, 102, 241, 0.04);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--color-system);
+        }
+
+        .system-prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .system-prompt-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .system-prompt-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-system);
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .system-prompt-body {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255,255,255,0.03);
+            white-space: pre-wrap;
+            display: none;
+        }
+
+        .system-prompt-body.expanded {
+            display: block;
+        }
+
+        /* Panel Footer Stats */
+        .panel-footer-meta {
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .panel-footer-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .panel-footer-meta strong {
+            color: var(--text-subtitle);
+        }
+
+        .panel-footer-meta svg {
+            width: 13px;
+            height: 13px;
+            fill: currentColor;
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 2rem;
+            margin: auto;
+            width: 100%;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            fill: var(--text-muted);
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        .empty-state-title {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-subtitle);
+            margin-bottom: 0.4rem;
+        }
+
+        .empty-state-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            max-width: 280px;
+            line-height: 1.5;
+        }
+
+        /* Consolidated Timeline Component */
+        .timeline {
+            padding: 1.25rem 2rem;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            position: relative;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .progress-track-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-interactive), var(--color-ai));
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.15s ease;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .timeline-dots-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: auto;
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--bg-deep);
+        }
+
+        .timeline-dot.system { background-color: var(--color-system); }
+        .timeline-dot.ai { background-color: var(--color-ai); }
+        .timeline-dot.user { background-color: var(--color-env); }
+
+        .timeline-dot:hover {
+            transform: translate(-50%, -50%) scale(1.6);
+            z-index: 12;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        /* Error pulse dot */
+        .timeline-dot.has-error {
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.3), 0 0 8px var(--color-fail);
+            border-color: var(--color-fail);
+            animation: pulse-error 2s infinite;
+        }
+
+        @keyframes pulse-error {
+            0% {
+                box-shadow: 0 0 0 0px rgba(244, 63, 94, 0.5), 0 0 4px var(--color-fail);
+            }
+            70% {
+                box-shadow: 0 0 0 5px rgba(244, 63, 94, 0), 0 0 8px var(--color-fail);
+            }
+            100% {
+                box-shadow: 0 0 0 0px rgba(244, 63, 94, 0), 0 0 4px var(--color-fail);
+            }
+        }
+
+        /* Active golden dot */
+        .timeline-dot.active {
+            width: 14px;
+            height: 14px;
+            background-color: var(--color-active) !important;
+            border: 3px solid #ffffff !important;
+            z-index: 10;
+            box-shadow: 0 0 12px var(--color-active);
+        }
+
+        /* Rich Custom Tooltip */
+        .custom-tooltip {
+            position: fixed;
+            background: #0f1322;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            max-width: 280px;
+        }
+
+        .tooltip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding-bottom: 0.25rem;
+        }
+
+        .tooltip-body {
+            font-size: 0.75rem;
+            color: var(--text-subtitle);
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        /* Progress stats label */
+        .progress-label-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--text-subtitle);
+            font-weight: 600;
+        }
+
+        /* Legend Key row */
+        .legend-row {
+            display: flex;
+            justify-content: center;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .timeline-legend {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-color {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ==========================================================================
+           New Analytics Sub-View Styles
+           ========================================================================== */
+        #analytics-view {
+            display: none;
+            flex: 1;
+            height: calc(100vh - 74px);
+            overflow-y: auto;
+            padding: 1.5rem 2rem;
+            flex-direction: column;
+            gap: 1.25rem;
+            background: var(--bg-deep);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            box-shadow: var(--shadow-elevation);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .kpi-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .kpi-value {
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .kpi-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 1.25rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .analytics-card {
+            background: var(--bg-card);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: var(--shadow-elevation);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            height: 100%;
+        }
+
+        .analytics-card-header {
+            padding: 0.9rem 1.25rem;
+            background: var(--bg-card-header);
+            border-bottom: 1px solid var(--panel-border);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .analytics-card-body {
+            padding: 1.25rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Pure CSS Horizontal bar charts */
+        .tool-bar-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .tool-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tool-name {
+            font-family: var(--font-code);
+            color: var(--color-env);
+        }
+
+        .tool-count {
+            color: var(--text-subtitle);
+        }
+
+        .tool-bar-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .tool-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-interactive), var(--color-ai));
+            border-radius: 3px;
+        }
+
+        /* Error rows */
+        .error-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .error-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .error-msg {
+            font-size: 0.75rem;
+            color: var(--text-subtitle);
+            word-break: break-all;
+            line-height: 1.4;
+            padding-right: 0.5rem;
+        }
+
+        .error-cnt {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--color-fail);
+            border: 1px solid rgba(244, 63, 94, 0.15);
+            padding: 0.15rem 0.55rem;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-family: var(--font-code);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Anomalies Cards */
+        .anomaly-list-item {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--panel-border);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .anomaly-list-item:hover {
+            background: rgba(139, 92, 246, 0.04);
+            border-color: rgba(139, 92, 246, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .anomaly-type {
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 4px;
+            padding: 0.1rem 0.4rem;
+            display: inline-block;
+        }
+
+        .anomaly-type.repetitive_command_loop {
+            background: rgba(217, 70, 239, 0.1);
+            color: var(--color-ai);
+            border: 1px solid rgba(217, 70, 239, 0.15);
+        }
+
+        .anomaly-type.stuck_error_loop {
+            background: rgba(234, 179, 8, 0.1);
+            color: var(--color-active);
+            border: 1px solid rgba(234, 179, 8, 0.15);
+        }
+
+        .anomaly-type.runaway_trajectory {
+            background: rgba(244, 63, 94, 0.1);
+            color: var(--color-fail);
+            border: 1px solid rgba(244, 63, 94, 0.15);
+        }
+
+        .anomaly-desc {
+            font-size: 0.78rem;
+            color: var(--text-subtitle);
+            line-height: 1.45;
+        }
+
+        .anomaly-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            padding-top: 0.4rem;
+            margin-top: 0.2rem;
+        }
+
+        .anomaly-inspect {
+            color: var(--color-env);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            font-size: 0.72rem;
+            transition: transform 0.2s ease;
+        }
+
+        .anomaly-list-item:hover .anomaly-inspect {
+            transform: translateX(3px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <div class="header-logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                </svg>
+            </div>
+            <div class="header-title-block">
+                <h1>AI Agent Trajectory Inspector</h1>
+                <span class="header-subtitle">Interactive trace replay & behavior inspector</span>
+            </div>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <div class="view-switcher">
+            <button class="view-switch-btn active" id="btn-view-replay" onclick="switchView('replay')">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                Trace Replay
+            </button>
+            <button class="view-switch-btn" id="btn-view-analytics" onclick="switchView('analytics')">
+                <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                Analytics Dashboard
+            </button>
+        </div>
+        
+        <div class="header-right">
+            <div class="stat-item">
+                <span class="stat-label">Model Stream Source</span>
+                <span class="stat-value interactive-badge" id="header-meta" onclick="triggerFileSelect()" title="Load JSON Log File(s)">Loading logs...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sub-View: Analytics Dashboard -->
+    <div id="analytics-view">
+        <!-- Dynamically injected dashboard content -->
+    </div>
+
+    <!-- Sub-View: Workspace Replay Inspector -->
+    <div class="workspace">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <span>Trajectories</span>
+                <span class="sidebar-header-badge" id="traj-count-badge">0</span>
+            </div>
+            
+            <div class="sidebar-search-block">
+                <div class="search-container">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="text" id="search-input" class="search-input" placeholder="Search by Instance ID..." oninput="handleSearchFilter()">
+                </div>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" id="filter-all" onclick="handleStatusFilter('all')">All</button>
+                    <button class="filter-tab" id="filter-success" onclick="handleStatusFilter('success')">Success</button>
+                    <button class="filter-tab" id="filter-failed" onclick="handleStatusFilter('failed')">Failed</button>
+                </div>
+            </div>
+
+            <div class="trajectory-list" id="sidebar-list">
+                <!-- Injected elements -->
+            </div>
+        </div>
+
+        <!-- Main Workspace Area -->
+        <div class="main-content">
+            <!-- Navigation and Playback Cluster -->
+            <div class="controls">
+                <div class="controls-left">
+                    <div class="navigation-cluster">
+                        <button class="nav-segment nav-btn" id="btn-prev" onclick="changeStep(-1)" disabled>
+                            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            Prev
+                        </button>
+                        <div class="nav-segment nav-counter" id="step-counter">Turn 0 / 0</div>
+                        <button class="nav-segment nav-btn" id="btn-next" onclick="changeStep(1)">
+                            Next
+                            <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="autoplay-cluster">
+                        <button class="play-btn" id="btn-play" onclick="togglePlay()" title="Toggle Autoplay (Space)">
+                            <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            <svg id="pause-icon" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        </button>
+                        <select class="speed-select" id="play-speed" onchange="changePlaySpeed(this.value)">
+                            <option value="1000">1.0s / step</option>
+                            <option value="2000" selected>2.0s / step</option>
+                            <option value="3000">3.0s / step</option>
+                            <option value="5000">5.0s / step</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="keyboard-hint">
+                    <span class="kbd-key">←</span> <span class="kbd-key">A</span> Prev
+                    <span class="kbd-key">→</span> <span class="kbd-key">D</span> Next
+                    <span class="kbd-key">Space</span> Play
+                </div>
+            </div>
+
+            <!-- Content Inspector Split Grid -->
+            <div class="inspector">
+                <!-- AI Panel -->
+                <div class="inspector-panel">
+                    <div class="panel-header">
+                        <div class="panel-header-role">
+                            <span class="role-indicator role-ai"></span>
+                            <span>Agent Action & Thoughts</span>
+                        </div>
+                        <div class="panel-tabs">
+                            <button class="panel-tab active" id="tab-left-visual" onclick="switchTab('left', 'visual')">Visual View</button>
+                            <button class="panel-tab" id="tab-left-json" onclick="switchTab('left', 'json')">Raw Payload</button>
+                        </div>
+                    </div>
+                    
+                    <div class="panel-body">
+                        <!-- Visual Tab Container -->
+                        <div class="tab-content active" id="content-left-visual">
+                            <div class="scrollable-body-container" id="left-body-parent">
+                                <div id="left-body-content">
+                                    <div class="empty-state">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                        </svg>
+                                        <div class="empty-state-title">Select a step to inspect</div>
+                                        <div class="empty-state-desc">Choose a trajectory from the sidebar and use timeline controls to explore reasoning.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Raw JSON Tab Container -->
+                        <div class="tab-content" id="content-left-json">
+                            <pre class="raw-json-container" id="left-raw-content">{}</pre>
+                        </div>
+                        
+                        <div class="panel-footer-meta" id="left-footer-meta" style="display:none;">
+                            <span>
+                                <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm3.3 14.3L11 12.8V7h1.5v4.9l3.4 2.1-.6 1.3z"/></svg>
+                                Latency: <strong id="val-latency">1.8s</strong>
+                            </span>
+                            <span>
+                                Tokens: <strong id="val-tokens">3,240</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observation Panel -->
+                <div class="inspector-panel">
+                    <div class="panel-header">
+                        <div class="panel-header-role">
+                            <span class="role-indicator role-user"></span>
+                            <span>Environment Observation</span>
+                        </div>
+                        <div class="panel-tabs">
+                            <button class="panel-tab active" id="tab-right-visual" onclick="switchTab('right', 'visual')">Visual View</button>
+                            <button class="panel-tab" id="tab-right-json" onclick="switchTab('right', 'json')">Raw Payload</button>
+                        </div>
+                    </div>
+                    
+                    <div class="panel-body">
+                        <!-- Visual Tab Container -->
+                        <div class="tab-content active" id="content-right-visual">
+                            <div class="scrollable-body-container" id="right-body-parent">
+                                <div id="right-body-content">
+                                    <div class="empty-state">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                                        </svg>
+                                        <div class="empty-state-title">Observation log displays here</div>
+                                        <div class="empty-state-desc">See the response generated by the terminal shell or sandbox.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Raw JSON Tab Container -->
+                        <div class="tab-content" id="content-right-json">
+                            <pre class="raw-json-container" id="right-raw-content">{}</pre>
+                        </div>
+                        
+                        <div class="panel-footer-meta" id="right-footer-meta" style="display:none;">
+                            <span>
+                                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                Status Code: <strong id="val-status">0</strong>
+                            </span>
+                            <span>
+                                Length: <strong id="val-stdout-size">0 bytes</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consolidated Step Progress Timeline -->
+            <div class="timeline" id="timeline-container">
+                <div class="progress-track-container" id="progress-track" onclick="trackClick(event)">
+                    <div class="progress-fill" id="progress-fill"></div>
+                    <div class="timeline-dots-layer" id="timeline-dots-layer"></div>
+                </div>
+                <div class="progress-label-info">
+                    <span id="progress-label-left">Turn 1: Init</span>
+                    <span id="progress-label-center" style="color: var(--color-active); font-weight: 700;">Active Turn</span>
+                    <span id="progress-label-right">Turn End</span>
+                </div>
+                
+                <!-- Legend Key Row -->
+                <div class="legend-row">
+                    <div class="timeline-legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: var(--color-ai);"></span>
+                            <span>AI Agent</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: var(--color-env);"></span>
+                            <span>Env Observation</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: var(--color-system);"></span>
+                            <span>System Init</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: var(--color-fail); box-shadow: 0 0 6px var(--color-fail);"></span>
+                            <span>Execution Error</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background-color: var(--color-active); border: 1px solid #fff; box-shadow: 0 0 6px var(--color-active-glow);"></span>
+                            <span>Active Step</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Picker -->
+    <input type="file" id="file-loader-input" accept=".json" multiple style="display:none;" onchange="handleFileSelect(event)">
+
+    <!-- Floating custom tooltip -->
+    <div class="custom-tooltip" id="custom-tooltip">
+        <div class="tooltip-header" id="tooltip-header">System</div>
+        <div class="tooltip-body" id="tooltip-body">Preview of reasoning text goes here...</div>
+    </div>
+
+    <script>
+        let logs = [];
+        let filteredLogs = [];
+        let activeTrajIdx = 0;
+        let activeStepIdx = 0;
+        
+        // Searching & Filtering states
+        let searchQuery = "";
+        let filterStatus = "all"; // 'all', 'success', 'failed'
+
+        // Autoplay States
+        let isPlaying = false;
+        let playIntervalId = null;
+        let playSpeed = 2000; // ms
+
+        // Tab state
+        const tabState = {
+            left: 'visual', // 'visual' or 'json'
+            right: 'visual'
+        };
+
+        let analyticsData = null;
+
+        const mockDurations = ["2m 45s", "1m 15s", "3m 02s", "1m 55s", "2m 10s", "0m 52s", "8m 40s", "1m 20s", "1m 02s", "1m 40s"];
+        const mockTimestamps = [
+            "2026-07-18 12:00", "2026-07-18 12:15", "2026-07-18 12:28", "2026-07-18 12:45",
+            "2026-07-18 13:02", "2026-07-18 13:10", "2026-07-18 13:30", "2026-07-18 14:05",
+            "2026-07-18 14:15", "2026-07-18 14:32"
+        ];
+
+        async function fetchLogs() {
+            try {
+                const response = await fetch('sample_logs.json');
+                logs = await response.json();
+                
+                // Map indices to preserve references
+                logs.forEach((log, index) => {
+                    log.originalIndex = index;
+                });
+                
+                applyFilters();
+                document.getElementById('header-meta').innerText = `nebius/swe-agent-trajectories`;
+                
+                if (filteredLogs.length > 0) {
+                    selectTrajectory(0);
+                }
+                
+                // Pre-load analytics silently in background
+                loadAnalytics(true);
+            } catch (err) {
+                console.error("Failed to load logs:", err);
+                document.getElementById('header-meta').innerText = "Failed to load dataset.";
+            }
+        }
+
+        function triggerFileSelect() {
+            document.getElementById('file-loader-input').click();
+        }
+
+        async function handleFileSelect(event) {
+            const files = event.target.files;
+            if (files.length === 0) return;
+            await loadJSONFiles(files);
+        }
+
+        // Asynchronously load and parse JSON files
+        async function loadJSONFiles(files) {
+            let combinedLogs = [];
+            let parseErrors = 0;
+            
+            const promises = Array.from(files).map(file => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const parsed = JSON.parse(e.target.result);
+                            if (Array.isArray(parsed)) {
+                                combinedLogs = combinedLogs.concat(parsed);
+                            } else if (parsed && typeof parsed === 'object' && parsed.trajectory) {
+                                combinedLogs.push(parsed);
+                            } else {
+                                parseErrors++;
+                            }
+                        } catch (err) {
+                            parseErrors++;
+                        }
+                        resolve();
+                    };
+                    reader.onerror = () => {
+                        parseErrors++;
+                        resolve();
+                    };
+                    reader.readAsText(file);
+                });
+            });
+
+            await Promise.all(promises);
+
+            if (combinedLogs.length === 0) {
+                alert(`Failed to load any valid trajectories. (${parseErrors} parse errors)`);
+                return;
+            }
+
+            // Assign indices
+            combinedLogs.forEach((log, index) => {
+                log.originalIndex = index;
+            });
+
+            logs = combinedLogs;
+            
+            // Compute client-side analytics
+            computeClientAnalytics(logs);
+            
+            // Set source text
+            let sourceName = files.length === 1 ? files[0].name : `${files.length} custom files`;
+            document.getElementById('header-meta').innerText = sourceName;
+            
+            // Update workspace
+            applyFilters();
+            if (filteredLogs.length > 0) {
+                selectTrajectory(0);
+            }
+        }
+
+        // Client-side analytics compiler for loaded trajectories
+        function computeClientAnalytics(logsData) {
+            const total_trajectories = logsData.length;
+            const successful_runs = logsData.filter(log => log.target === true).length;
+            const success_rate_percent = total_trajectories > 0 ? parseFloat((successful_runs / total_trajectories * 100).toFixed(2)) : 0.0;
+            const failed_runs = total_trajectories - successful_runs;
+            
+            let total_turns_processed = 0;
+            const turns_per_traj = [];
+            const role_counter = { system: 0, ai: 0, user: 0 };
+            
+            const tool_counter = {};
+            const tool_success_counter = {};
+            const tool_fail_counter = {};
+            
+            const error_counter = {};
+            const tool_error_map = {};
+            
+            const anomalies = [];
+            const command_regex = /```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)\n```/g;
+            
+            const error_patterns = [
+                { regex: /(\w+Error|Exception): (.*)/, formatter: (m) => `${m[1]}: ${m[2].strip()}` },
+                { regex: /command not found/i, formatter: () => "Command not found" },
+                { regex: /No such file or directory/i, formatter: () => "No such file or directory" },
+                { regex: /Permission denied/i, formatter: () => "Permission denied" },
+                { regex: /syntax error/i, formatter: () => "Syntax error" }
+            ];
+
+            logsData.forEach((traj, traj_idx) => {
+                const instance_id = traj.instance_id || `unknown_${traj_idx}`;
+                const steps = traj.trajectory || [];
+                const num_steps = steps.length;
+                turns_per_traj.push(num_steps);
+                total_turns_processed += num_steps;
+                
+                const is_successful = traj.target === true;
+                
+                if (num_steps > 60) {
+                    anomalies.push({
+                        type: "runaway_trajectory",
+                        instance_id: instance_id,
+                        traj_index: traj_idx,
+                        step_index: num_steps - 1,
+                        description: `Trajectory exceeded limit with ${num_steps} turns.`
+                    });
+                }
+                
+                let previous_ai_command = null;
+                let consecutive_command_count = 1;
+                let previous_user_error = null;
+                
+                steps.forEach((step, step_idx) => {
+                    const role = step.role;
+                    if (role_counter[role] !== undefined) {
+                        role_counter[role]++;
+                    }
+                    
+                    const text = step.text || "";
+                    
+                    if (role === 'ai') {
+                        let match;
+                        command_regex.lastIndex = 0;
+                        while ((match = command_regex.exec(text)) !== null) {
+                            const cmd = match[1].trim();
+                            if (!cmd) continue;
+                            
+                            const first_word = cmd.split(/\s+/)[0];
+                            const tool_name = first_word.split(/[\\/]/).pop().split('.')[0];
+                            
+                            tool_counter[tool_name] = (tool_counter[tool_name] || 0) + 1;
+                            if (is_successful) {
+                                tool_success_counter[tool_name] = (tool_success_counter[tool_name] || 0) + 1;
+                            } else {
+                                tool_fail_counter[tool_name] = (tool_fail_counter[tool_name] || 0) + 1;
+                            }
+                            
+                            if (cmd === previous_ai_command) {
+                                consecutive_command_count++;
+                                if (consecutive_command_count >= 3) {
+                                    anomalies.push({
+                                        type: "repetitive_command_loop",
+                                        instance_id: instance_id,
+                                        traj_index: traj_idx,
+                                        step_index: step_idx,
+                                        description: `AI executed the same command '${cmd.split('\n')[0]}' ${consecutive_command_count} times in a row.`
+                                    });
+                                }
+                            } else {
+                                previous_ai_command = cmd;
+                                consecutive_command_count = 1;
+                            }
+                            
+                            if (step_idx + 1 < num_steps) {
+                                const next_step = steps[step_idx + 1];
+                                if (next_step.role === 'user') {
+                                    const next_text = next_step.text || "";
+                                    let found_error = null;
+                                    for (let p of error_patterns) {
+                                        const m = next_text.match(p.regex);
+                                        if (m) {
+                                            found_error = p.formatter(m);
+                                            break;
+                                        }
+                                    }
+                                    if (found_error) {
+                                        if (!tool_error_map[tool_name]) tool_error_map[tool_name] = {};
+                                        tool_error_map[tool_name][found_error] = (tool_error_map[tool_name][found_error] || 0) + 1;
+                                        error_counter[found_error] = (error_counter[found_error] || 0) + 1;
+                                    }
+                                }
+                            }
+                        }
+                    } else if (role === 'user') {
+                        let found_error = null;
+                        for (let p of error_patterns) {
+                            const m = text.match(p.regex);
+                            if (m) {
+                                found_error = p.formatter(m);
+                                break;
+                            }
+                        }
+                        if (found_error) {
+                            if (found_error === previous_user_error) {
+                                anomalies.push({
+                                    type: "stuck_error_loop",
+                                    instance_id: instance_id,
+                                    traj_index: traj_idx,
+                                    step_index: step_idx,
+                                    description: `Agent repeatedly received the same error: '${found_error}'.`
+                                });
+                            } else {
+                                previous_user_error = found_error;
+                            }
+                        } else {
+                            previous_user_error = null;
+                        }
+                    }
+                });
+            });
+
+            const min_turns = turns_per_traj.length > 0 ? Math.min(...turns_per_traj) : 0;
+            const max_turns = turns_per_traj.length > 0 ? Math.max(...turns_per_traj) : 0;
+            const average_turns = total_trajectories > 0 ? parseFloat((total_turns_processed / total_trajectories).toFixed(2)) : 0.0;
+            
+            const sorted_tools = Object.entries(tool_counter)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 15);
+            const tool_frequencies = {};
+            sorted_tools.forEach(([k, v]) => tool_frequencies[k] = v);
+
+            const sorted_errors = Object.entries(error_counter)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+            const common_errors = sorted_errors.map(([error, count]) => ({ error, count }));
+
+            analyticsData = {
+                dataset_name: "custom_dataset",
+                total_trajectories,
+                success_rate_percent,
+                successful_runs,
+                failed_runs,
+                total_turns_processed,
+                turns_stats: {
+                    min: min_turns,
+                    max: max_turns,
+                    average: average_turns
+                },
+                role_breakdown: role_counter,
+                tool_frequencies,
+                common_errors,
+                anomalies
+            };
+        }
+
+        // Load Analytics from results file
+        async function loadAnalytics(silent = false) {
+            if (analyticsData) {
+                if (!silent) renderAnalytics();
+                return;
+            }
+            try {
+                const response = await fetch('analysis_results.json');
+                analyticsData = await response.json();
+                if (!silent) renderAnalytics();
+            } catch (err) {
+                console.warn("Failed to load analysis_results.json, computing client-side...", err);
+                if (logs && logs.length > 0) {
+                    computeClientAnalytics(logs);
+                    if (!silent) renderAnalytics();
+                } else if (!silent) {
+                    document.getElementById('analytics-view').innerHTML = `
+                        <div class="empty-state" style="margin: auto; max-width: 420px; padding: 4rem 2rem; border:1px dashed var(--panel-border); border-radius:var(--radius-lg); background:var(--bg-card);">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                            <div class="empty-state-title">No Trajectories Loaded</div>
+                            <div class="empty-state-desc">Please load a dataset first.</div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Render dashboard graphics & details
+        function renderAnalytics() {
+            const container = document.getElementById('analytics-view');
+            if (!analyticsData) return;
+            
+            // KPI metrics grid
+            const rateColor = analyticsData.success_rate_percent > 50 ? 'var(--color-success)' : analyticsData.success_rate_percent > 0 ? 'var(--color-active)' : 'var(--color-fail)';
+            const kpiHTML = `
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <span class="kpi-title">Total Trajectories</span>
+                        <span class="kpi-value">${analyticsData.total_trajectories}</span>
+                        <span class="kpi-sub"><strong>${analyticsData.successful_runs}</strong> Success &middot; <strong>${analyticsData.failed_runs}</strong> Failed</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">Success Rate</span>
+                        <span class="kpi-value" style="color: ${rateColor}">${analyticsData.success_rate_percent}%</span>
+                        <span class="kpi-sub">Validation check target outcomes</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">Total Steps</span>
+                        <span class="kpi-value">${analyticsData.total_turns_processed.toLocaleString()}</span>
+                        <span class="kpi-sub">AI actions & Observations combined</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-title">Turns / Trajectory</span>
+                        <span class="kpi-value">${analyticsData.turns_stats.average}</span>
+                        <span class="kpi-sub">Min <strong>${analyticsData.turns_stats.min}</strong> &middot; Max <strong>${analyticsData.turns_stats.max}</strong> turns</span>
+                    </div>
+                </div>
+            `;
+            
+            // Tool usage percentage chart rendering
+            let maxCount = 1;
+            Object.values(analyticsData.tool_frequencies).forEach(cnt => {
+                if (cnt > maxCount) maxCount = cnt;
+            });
+            
+            let toolsHTML = "";
+            Object.entries(analyticsData.tool_frequencies).forEach(([tool, count]) => {
+                const percent = (count / maxCount) * 100;
+                toolsHTML += `
+                    <div class="tool-bar-item">
+                        <div class="tool-info">
+                            <span class="tool-name">${escapeHTML(tool)}</span>
+                            <span class="tool-count">${count} calls</span>
+                        </div>
+                        <div class="tool-bar-track">
+                            <div class="tool-bar-fill" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Common traceback errors mapping
+            let errorsHTML = "";
+            if (analyticsData.common_errors.length === 0) {
+                errorsHTML = `<div class="empty-state-desc" style="text-align:left; padding: 1rem 0;">No traceback errors detected in observations.</div>`;
+            } else {
+                analyticsData.common_errors.forEach(item => {
+                    errorsHTML += `
+                        <div class="error-list-item">
+                            <span class="error-msg">${escapeHTML(item.error)}</span>
+                            <span class="error-cnt">${item.count}</span>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Behavioral anomalies parser
+            let anomaliesHTML = "";
+            if (analyticsData.anomalies.length === 0) {
+                anomaliesHTML = `
+                    <div class="empty-state" style="padding: 3rem;">
+                        <svg viewBox="0 0 24 24" style="fill:var(--color-success);"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        <div class="empty-state-title" style="color:var(--color-success)">No Anomalies Detected</div>
+                        <div class="empty-state-desc">The AI Agent behaved normally with no infinite loops, stuck tracebacks, or runaway steps.</div>
+                    </div>
+                `;
+            } else {
+                analyticsData.anomalies.forEach(anomaly => {
+                    let label = "Anomaly Warning";
+                    let typeClass = anomaly.type;
+                    if (anomaly.type === 'repetitive_command_loop') label = "Repetitive Command Loop";
+                    else if (anomaly.type === 'stuck_error_loop') label = "Stuck Error Loop";
+                    else if (anomaly.type === 'runaway_trajectory') label = "Runaway Trajectory";
+                    
+                    const parts = anomaly.instance_id.split('__');
+                    const projectScope = parts[1] || anomaly.instance_id;
+                    
+                    // Match to correct filtered list trajectory index
+                    const matchedTrajIdx = logs.findIndex(log => log.instance_id === anomaly.instance_id);
+                    
+                    anomaliesHTML += `
+                        <div class="anomaly-list-item" onclick="jumpToAnomaly('${anomaly.instance_id}', ${anomaly.step_index})">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span class="anomaly-type ${typeClass}">${label}</span>
+                                <span class="anomaly-inspect">Inspect Turn ${anomaly.step_index + 1} ➔</span>
+                            </div>
+                            <div class="anomaly-desc">${escapeHTML(anomaly.description)}</div>
+                            <div class="anomaly-footer">
+                                <span>Instance: <strong>${projectScope}</strong></span>
+                                <span>Turn: <strong>${anomaly.step_index + 1}</strong></span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            container.innerHTML = `
+                ${kpiHTML}
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <div class="analytics-card-header">Tool Usage Frequencies & Shell Failures</div>
+                        <div class="analytics-card-body" style="display:grid; grid-template-columns: 1.1fr 1fr; gap:2rem;">
+                            <div>
+                                <div style="font-family:var(--font-display);font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:1rem;letter-spacing:0.05em;">Tool Invocation Frequency</div>
+                                ${toolsHTML}
+                            </div>
+                            <div>
+                                <div style="font-family:var(--font-display);font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:1rem;letter-spacing:0.05em;">Frequent Error Warnings</div>
+                                ${errorsHTML}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-card-header">Behavioral Anomalies & Loop Warnings (${analyticsData.anomalies.length})</div>
+                        <div class="analytics-card-body">
+                            ${anomaliesHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // View toggle page controller
+        function switchView(view) {
+            const btnReplay = document.getElementById('btn-view-replay');
+            const btnAnalytics = document.getElementById('btn-view-analytics');
+            const replayContainer = document.querySelector('.workspace');
+            const analyticsContainer = document.getElementById('analytics-view');
+            
+            if (view === 'replay') {
+                btnReplay.classList.add('active');
+                btnAnalytics.classList.remove('active');
+                replayContainer.style.display = 'flex';
+                analyticsContainer.style.display = 'none';
+            } else {
+                btnReplay.classList.remove('active');
+                btnAnalytics.classList.add('active');
+                replayContainer.style.display = 'none';
+                analyticsContainer.style.display = 'flex';
+                loadAnalytics();
+            }
+        }
+
+        // Jump from Anomaly clicked block to exact trajectory & step index
+        function jumpToAnomaly(instanceId, stepIndex) {
+            const matchedTrajIdx = logs.findIndex(log => log.instance_id === instanceId);
+            if (matchedTrajIdx === -1) return;
+            
+            handleStatusFilter('all');
+            
+            const sidebarIdx = filteredLogs.findIndex(log => log.instance_id === instanceId);
+            
+            switchView('replay');
+            if (sidebarIdx !== -1) {
+                selectTrajectory(sidebarIdx);
+                setTimeout(() => {
+                    jumpToStep(stepIndex);
+                }, 50);
+            }
+        }
+
+        // Searching / Filtering
+        function applyFilters() {
+            filteredLogs = logs.filter(log => {
+                const matchesSearch = log.instance_id.toLowerCase().includes(searchQuery.toLowerCase());
+                
+                let matchesStatus = true;
+                if (filterStatus === 'success') {
+                    matchesStatus = log.target === true;
+                } else if (filterStatus === 'failed') {
+                    matchesStatus = log.target === false;
+                }
+                
+                return matchesSearch && matchesStatus;
+            });
+            
+            document.getElementById('traj-count-badge').innerText = filteredLogs.length;
+            renderSidebar();
+        }
+
+        function handleSearchFilter() {
+            searchQuery = document.getElementById('search-input').value;
+            applyFilters();
+        }
+
+        function handleStatusFilter(status) {
+            filterStatus = status;
+            
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`filter-${status === 'failed' ? 'failed' : status === 'success' ? 'success' : 'all'}`).classList.add('active');
+            
+            applyFilters();
+            
+            if (filteredLogs.length > 0) {
+                selectTrajectory(0);
+            } else {
+                renderEmptyWorkspace();
+            }
+        }
+
+        function renderEmptyWorkspace() {
+            document.getElementById('sidebar-list').innerHTML = `
+                <div class="empty-state" style="padding-top:4rem;">
+                    <div class="empty-state-title" style="font-size:0.8rem;color:var(--text-muted);">No results found</div>
+                </div>
+            `;
+            document.getElementById('left-body-content').innerHTML = renderEmptyState("No Active Trajectories", "Modify search filters to show logs.");
+            document.getElementById('right-body-content').innerHTML = renderEmptyState("No Active Observations", "");
+            document.getElementById('step-counter').innerText = "Turn 0 / 0";
+            document.getElementById('timeline-dots-layer').innerHTML = '';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('btn-prev').disabled = true;
+            document.getElementById('btn-next').disabled = true;
+        }
+
+        function renderSidebar() {
+            const sidebar = document.getElementById('sidebar-list');
+            sidebar.innerHTML = '';
+            
+            if (filteredLogs.length === 0) {
+                renderEmptyWorkspace();
+                return;
+            }
+            
+            filteredLogs.forEach((traj, idx) => {
+                const item = document.createElement('div');
+                item.className = `trajectory-item ${idx === activeTrajIdx ? 'active' : ''}`;
+                item.onclick = () => selectTrajectory(idx);
+                
+                const badgeClass = traj.target ? 'badge-success' : 'badge-fail';
+                const badgeLabel = traj.target ? 'success' : 'failed';
+                
+                const parts = traj.instance_id.split('__');
+                const projectScope = parts[1] || traj.instance_id;
+                
+                item.innerHTML = `
+                    <h3>${projectScope}</h3>
+                    <div style="font-size:0.7rem; color:var(--text-muted); word-break:break-all;">ID: ${traj.instance_id}</div>
+                    <div class="trajectory-item-extra">
+                        <span>
+                            <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+                            ${mockTimestamps[traj.originalIndex % mockTimestamps.length]}
+                        </span>
+                        <span>
+                            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm3.3 14.3L11 12.8V7h1.5v4.9l3.4 2.1-.6 1.3z"/></svg>
+                            ${mockDurations[traj.originalIndex % mockDurations.length]}
+                        </span>
+                    </div>
+                    <div class="trajectory-item-meta">
+                        <span class="badge ${badgeClass}">${badgeLabel}</span>
+                        <span class="badge badge-steps">${traj.trajectory.length} turns</span>
+                    </div>
+                `;
+                sidebar.appendChild(item);
+            });
+        }
+
+        function selectTrajectory(idx) {
+            activeTrajIdx = idx;
+            activeStepIdx = 0;
+            
+            // Stop playback on change
+            if (isPlaying) {
+                togglePlay();
+            }
+
+            const items = document.querySelectorAll('.trajectory-item');
+            items.forEach((item, i) => {
+                item.className = `trajectory-item ${i === idx ? 'active' : ''}`;
+            });
+            
+            renderTimelineDots();
+            jumpToStep(0);
+        }
+
+        function renderTimelineDots() {
+            const dotsLayer = document.getElementById('timeline-dots-layer');
+            dotsLayer.innerHTML = '';
+            
+            const traj = filteredLogs[activeTrajIdx];
+            if (!traj) return;
+            
+            const steps = traj.trajectory;
+            const total = steps.length - 1;
+            
+            steps.forEach((step, idx) => {
+                const dot = document.createElement('div');
+                dot.className = `timeline-dot ${step.role}`;
+                
+                // Position proportionally
+                const percentage = total > 0 ? (idx / total) * 100 : 0;
+                dot.style.left = `${percentage}%`;
+                
+                const text = step.text || "";
+                const isError = /Traceback|No such file|command not found|Error:|invalid syntax|PermissionError|HTTPError/i.test(text);
+                
+                if (step.role === 'ai') {
+                    dot.style.color = 'var(--color-ai)';
+                } else if (step.role === 'user') {
+                    dot.style.color = 'var(--color-env)';
+                } else {
+                    dot.style.color = 'var(--color-system)';
+                }
+                
+                dot.style.backgroundColor = 'currentColor';
+                
+                // Set sizes for milestones
+                const isMilestone = isError || (step.role === 'ai' && /```/g.test(text)) || idx === 0 || idx === total;
+                if (!isMilestone) {
+                    dot.style.width = '5px';
+                    dot.style.height = '5px';
+                    dot.style.opacity = '0.4';
+                }
+                
+                if (isError) {
+                    dot.classList.add('has-error');
+                    dot.style.color = 'var(--color-fail)';
+                }
+                
+                // Attach dynamic custom tooltip events
+                dot.addEventListener('mouseenter', (e) => showTooltip(e, step, idx));
+                dot.addEventListener('mousemove', (e) => moveTooltip(e));
+                dot.addEventListener('mouseleave', () => hideTooltip());
+                
+                dot.onclick = (e) => {
+                    e.stopPropagation();
+                    jumpToStep(idx);
+                };
+                
+                dotsLayer.appendChild(dot);
+            });
+        }
+
+        // Custom Tooltip Controls
+        function showTooltip(e, step, index) {
+            const tooltip = document.getElementById('custom-tooltip');
+            const header = document.getElementById('tooltip-header');
+            const body = document.getElementById('tooltip-body');
+            
+            let roleLabel = "System Init";
+            let color = "var(--color-system)";
+            if (step.role === 'ai') {
+                roleLabel = "AI Agent";
+                color = "var(--color-ai)";
+            } else if (step.role === 'user') {
+                roleLabel = "Environment Observation";
+                color = "var(--color-env)";
+            }
+            
+            const text = step.text || "";
+            const isError = /Traceback|No such file|command not found|Error:|invalid syntax|PermissionError|HTTPError/i.test(text);
+            if (isError) {
+                roleLabel += " (Error Alert)";
+                color = "var(--color-fail)";
+            }
+
+            header.innerHTML = `Turn ${index + 1} &middot; <span style="color: ${color}">${roleLabel}</span>`;
+            
+            let preview = "System configuration settings.";
+            if (step.role === 'ai') {
+                const commands = extractFencedCommands(text);
+                const thoughts = text.replace(/```[\s\S]*?```/g, '').trim();
+                preview = thoughts ? thoughts.substring(0, 100) + (thoughts.length > 100 ? "..." : "") : "";
+                if (commands.length > 0) {
+                    preview += `\n[Command: ${commands[0].split('\n')[0].substring(0, 40)}]`;
+                }
+            } else if (step.role === 'user') {
+                preview = text.trim().substring(0, 120) + (text.length > 120 ? "..." : "");
+            }
+            
+            body.innerText = preview || "No content details.";
+            
+            tooltip.style.opacity = '1';
+            tooltip.style.transform = 'translateY(0)';
+            moveTooltip(e);
+        }
+
+        function moveTooltip(e) {
+            const tooltip = document.getElementById('custom-tooltip');
+            const width = tooltip.offsetWidth;
+            const height = tooltip.offsetHeight;
+            
+            let x = e.clientX - (width / 2);
+            let y = e.clientY - height - 15;
+            
+            // Boundary checks
+            if (x < 10) x = 10;
+            if (x + width > window.innerWidth) x = window.innerWidth - width - 10;
+            if (y < 10) y = e.clientY + 15; // Show below cursor if no space above
+            
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('custom-tooltip');
+            tooltip.style.opacity = '0';
+            tooltip.style.transform = 'translateY(10px)';
+        }
+
+        function getCanonicalLabel(role) {
+            if (role === 'ai') return "AI Agent";
+            if (role === 'user') return "Env Observation";
+            return "System Init";
+        }
+
+        function trackClick(e) {
+            const track = document.getElementById('progress-track');
+            const rect = track.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const percentage = clickX / rect.width;
+            
+            const traj = filteredLogs[activeTrajIdx];
+            if (!traj) return;
+            
+            const targetIdx = Math.round(percentage * (traj.trajectory.length - 1));
+            
+            if (targetIdx >= 0 && targetIdx < traj.trajectory.length) {
+                jumpToStep(targetIdx);
+            }
+        }
+
+        function changeStep(delta) {
+            const traj = filteredLogs[activeTrajIdx];
+            if (!traj) return;
+            
+            let targetIdx = activeStepIdx + delta;
+            
+            if (targetIdx >= 0 && targetIdx < traj.trajectory.length) {
+                jumpToStep(targetIdx);
+            } else if (isPlaying && targetIdx >= traj.trajectory.length) {
+                // Pause at end
+                togglePlay();
+            }
+        }
+
+        function jumpToStep(stepIdx) {
+            activeStepIdx = parseInt(stepIdx);
+            
+            const traj = filteredLogs[activeTrajIdx];
+            if (!traj) return;
+            
+            const totalSteps = traj.trajectory.length;
+            const percentage = totalSteps > 1 ? (activeStepIdx / (totalSteps - 1)) * 100 : 0;
+            
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            
+            // Toggle active timeline dots
+            const dots = document.querySelectorAll('.timeline-dot');
+            dots.forEach((dot, idx) => {
+                dot.classList.remove('active');
+                if (idx === activeStepIdx) {
+                    dot.classList.add('active');
+                }
+            });
+            
+            const activeStep = traj.trajectory[activeStepIdx];
+            const canonicalName = getCanonicalLabel(activeStep.role);
+            let themeColor = "var(--text-muted)";
+            if (activeStep.role === 'ai') themeColor = "var(--color-ai)";
+            else if (activeStep.role === 'user') themeColor = "var(--color-env)";
+            else if (activeStep.role === 'system') themeColor = "var(--color-system)";
+            
+            const counterBadge = document.getElementById('step-counter');
+            counterBadge.innerHTML = `Turn&nbsp;<strong>${activeStepIdx + 1}</strong>&nbsp;of&nbsp;<strong>${totalSteps}</strong>&nbsp;&nbsp;(<span style="color: ${themeColor}; font-weight: 700;">${canonicalName}</span>)`;
+            
+            document.getElementById('progress-label-left').innerText = `Turn 1: Init`;
+            document.getElementById('progress-label-right').innerText = `Turn ${totalSteps}: End`;
+            
+            renderStep();
+        }
+
+        // Autoplay Logic
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('btn-play');
+            const playIcon = document.getElementById('play-icon');
+            const pauseIcon = document.getElementById('pause-icon');
+            
+            if (isPlaying) {
+                btn.classList.add('active');
+                playIcon.style.display = 'none';
+                pauseIcon.style.display = 'block';
+                
+                const traj = filteredLogs[activeTrajIdx];
+                if (traj && activeStepIdx >= traj.trajectory.length - 1) {
+                    jumpToStep(0);
+                }
+
+                playIntervalId = setInterval(() => {
+                    changeStep(1);
+                }, playSpeed);
+            } else {
+                btn.classList.remove('active');
+                playIcon.style.display = 'block';
+                pauseIcon.style.display = 'none';
+                
+                if (playIntervalId) {
+                    clearInterval(playIntervalId);
+                    playIntervalId = null;
+                }
+            }
+        }
+
+        function changePlaySpeed(speed) {
+            playSpeed = parseInt(speed);
+            if (isPlaying) {
+                clearInterval(playIntervalId);
+                playIntervalId = setInterval(() => {
+                    changeStep(1);
+                }, playSpeed);
+            }
+        }
+
+        // Panel tab toggler
+        function switchTab(panel, tab) {
+            tabState[panel] = tab;
+            
+            // Update button styles
+            document.getElementById(`tab-${panel}-visual`).classList.remove('active');
+            document.getElementById(`tab-${panel}-json`).classList.remove('active');
+            document.getElementById(`tab-${panel}-${tab}`).classList.add('active');
+            
+            // Toggle containers
+            document.getElementById(`content-${panel}-visual`).classList.remove('active');
+            document.getElementById(`content-${panel}-json`).classList.remove('active');
+            document.getElementById(`content-${panel}-${tab}`).classList.add('active');
+        }
+
+        function toggleSystemPrompt() {
+            const body = document.getElementById('system-prompt-body');
+            const btn = document.getElementById('system-prompt-toggle-btn');
+            const isExpanded = body.classList.contains('expanded');
+            
+            if (isExpanded) {
+                body.classList.remove('expanded');
+                btn.innerText = "Expand Prompt ▾";
+            } else {
+                body.classList.add('expanded');
+                btn.innerText = "Collapse Prompt ▴";
+            }
+        }
+
+        // Utility to highlights tracebacks
+        function formatTracebackLines(text) {
+            if (!text) return "";
+            return escapeHTML(text).split('\n').map(line => {
+                if (line.trim().startsWith('File "') && line.includes(', line ')) {
+                    return `<span style="color:var(--color-active); font-weight: 500;">${line}</span>`;
+                }
+                if (line.match(/(Error|Exception):/i)) {
+                    return `<span style="color:var(--color-fail); font-weight:700;">${line}</span>`;
+                }
+                return line;
+            }).join('\n');
+        }
+
+        function extractFencedCommands(text) {
+            if (!text) return [];
+            const regex = /```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)\n```/g;
+            const commands = [];
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                commands.push(match[1].trim());
+            }
+            return commands;
+        }
+
+        function renderEmptyState(title, desc) {
+            return `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                    </svg>
+                    <div class="empty-state-title">${title}</div>
+                    <div class="empty-state-desc">${desc}</div>
+                </div>
+            `;
+        }
+
+        function sanitizeTerminalOutput(text) {
+            if (!text) return "";
+            return text.split('\n').map(line => {
+                if (line.match(/^\s{10,}/)) {
+                    return line.trim();
+                }
+                return line;
+            }).join('\n');
+        }
+
+        function renderStep() {
+            const traj = filteredLogs[activeTrajIdx];
+            if (!traj) return;
+            
+            const step = traj.trajectory[activeStepIdx];
+            
+            document.getElementById('btn-prev').disabled = activeStepIdx === 0;
+            document.getElementById('btn-next').disabled = activeStepIdx === traj.trajectory.length - 1;
+            
+            const leftBody = document.getElementById('left-body-content');
+            const rightBody = document.getElementById('right-body-content');
+            
+            const leftFooterMeta = document.getElementById('left-footer-meta');
+            const rightFooterMeta = document.getElementById('right-footer-meta');
+            
+            leftFooterMeta.style.display = 'none';
+            rightFooterMeta.style.display = 'none';
+            
+            const leftRawContent = document.getElementById('left-raw-content');
+            const rightRawContent = document.getElementById('right-raw-content');
+            
+            setTimeout(() => {
+                const leftParent = document.getElementById('left-body-parent');
+                const rightParent = document.getElementById('right-body-parent');
+                if (leftParent) leftParent.scrollTop = 0;
+                if (rightParent) rightParent.scrollTop = 0;
+            }, 0);
+            
+            leftRawContent.innerText = JSON.stringify(step, null, 2);
+            
+            const nextStep = traj.trajectory[activeStepIdx + 1];
+            if (nextStep && step.role === 'ai') {
+                rightRawContent.innerText = JSON.stringify(nextStep, null, 2);
+            } else {
+                rightRawContent.innerText = JSON.stringify({ state: "inactive", text: "No observation feedback in this turn." }, null, 2);
+            }
+
+            // Case 1: System initialization step
+            if (step.role === 'system') {
+                let sysPromptHTML = "";
+                if (step.system_prompt) {
+                    sysPromptHTML = `
+                        <div class="system-prompt-card">
+                            <div class="system-prompt-header" onclick="toggleSystemPrompt()">
+                                <span class="system-prompt-title">
+                                    <svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10 10-4.49 10-10S17.51 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                                    Developer System Settings
+                                </span>
+                                <button class="system-prompt-btn" id="system-prompt-toggle-btn">Expand Prompt ▾</button>
+                            </div>
+                            <pre class="system-prompt-body" id="system-prompt-body">${escapeHTML(step.system_prompt)}</pre>
+                        </div>
+                    `;
+                }
+
+                leftBody.innerHTML = `
+                    ${sysPromptHTML}
+                    <div class="thought-content">${escapeHTML(step.text || "Initial System Configuration")}</div>
+                `;
+                rightBody.innerHTML = renderEmptyState("Environment Inactive", "No observations are generated during initialization.");
+            } 
+            // Case 2: AI Step
+            else if (step.role === 'ai') {
+                const text = step.text || "";
+                const commands = extractFencedCommands(text);
+                const thoughts = text.replace(/```[\s\S]*?```/g, '').trim();
+                
+                let commandsHTML = "";
+                commands.forEach(cmd => {
+                    commandsHTML += `<div class="command-code">${escapeHTML(cmd)}</div>`;
+                });
+                
+                leftBody.innerHTML = `
+                    <div class="thought-content">${escapeHTML(thoughts || "Planning next action...")}</div>
+                    ${commandsHTML}
+                `;
+                
+                leftFooterMeta.style.display = 'flex';
+                const seedId = traj.instance_id.length + activeStepIdx;
+                const pseudoLatency = (1.1 + (seedId % 10) * 0.25).toFixed(1);
+                const pseudoTokens = (2400 + (seedId % 30) * 110).toLocaleString();
+                document.getElementById('val-latency').innerText = `${pseudoLatency}s`;
+                document.getElementById('val-tokens').innerText = pseudoTokens;
+                
+                if (nextStep && nextStep.role === 'user') {
+                    const obsText = sanitizeTerminalOutput(nextStep.text || "");
+                    const isError = /Traceback|No such file|command not found|Error:|invalid syntax|PermissionError|HTTPError/i.test(obsText);
+                    
+                    rightBody.innerHTML = `
+                        <div class="observation-content ${isError ? 'observation-error' : ''}">
+                            ${isError ? '<div class="error-tag"><svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Execution Warning</div>' : ''}
+                            <pre style="white-space:pre-wrap; font-family:inherit;">${formatTracebackLines(obsText)}</pre>
+                        </div>
+                    `;
+                    
+                    rightFooterMeta.style.display = 'flex';
+                    document.getElementById('val-status').innerText = isError ? '1' : '0';
+                    document.getElementById('val-stdout-size').innerText = `${obsText.length.toLocaleString()} bytes`;
+                } else {
+                    rightBody.innerHTML = renderEmptyState("Pending Observation", "Waiting for environment execution feedback.");
+                }
+            } 
+            // Case 3: User/Env feedback turn
+            else if (step.role === 'user') {
+                leftBody.innerHTML = renderEmptyState("Agent Inactive", "The AI Agent is inactive while processing feedback.");
+                
+                const obsText = sanitizeTerminalOutput(step.text || "");
+                const isError = /Traceback|No such file|command not found|Error:|invalid syntax|PermissionError|HTTPError/i.test(obsText);
+                
+                rightBody.innerHTML = `
+                    <div class="observation-content ${isError ? 'observation-error' : ''}">
+                        ${isError ? '<div class="error-tag"><svg style="width:14px;height:14px;fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Execution Warning</div>' : ''}
+                        <pre style="white-space:pre-wrap; font-family:inherit;">${formatTracebackLines(obsText)}</pre>
+                    </div>
+                `;
+                
+                rightFooterMeta.style.display = 'flex';
+                document.getElementById('val-status').innerText = isError ? '1' : '0';
+                document.getElementById('val-stdout-size').innerText = `${obsText.length.toLocaleString()} bytes`;
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Global keyboard shortcut listeners
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+                return;
+            }
+            
+            if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+                changeStep(1);
+            } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+                changeStep(-1);
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                togglePlay();
+            }
+        });
+
+        window.onload = fetchLogs;
+    </script>
+</body>
+</html>

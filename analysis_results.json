@@ -1,0 +1,300 @@
+{
+  "dataset_name": "nebius/swe-agent-trajectories",
+  "total_trajectories": 10,
+  "success_rate_percent": 0.0,
+  "successful_runs": 0,
+  "failed_runs": 10,
+  "total_turns_processed": 692,
+  "turns_stats": {
+    "min": 19,
+    "max": 311,
+    "average": 69.2
+  },
+  "role_breakdown": {
+    "system": 10,
+    "user": 341,
+    "ai": 341
+  },
+  "tool_frequencies": {
+    "ls": 130,
+    "edit": 63,
+    "open": 37,
+    "pwd": 23,
+    "lexicon": 18,
+    "python": 18,
+    "search_dir": 11,
+    "scroll_up": 9,
+    "find_file": 7,
+    "create": 6,
+    "scroll_down": 6,
+    "submit": 6,
+    "rm": 4,
+    "cd": 2,
+    "goto": 2
+  },
+  "tool_outcomes": {
+    "success_rate_by_tool": {
+      "lexicon": 0.0,
+      "find_file": 0.0,
+      "ls": 0.0,
+      "open": 0.0,
+      "scroll_up": 0.0,
+      "edit": 0.0,
+      "create": 0.0,
+      "python": 0.0,
+      "scroll_down": 0.0,
+      "search_dir": 0.0,
+      "array": 0.0,
+      "rm": 0.0,
+      "submit": 0.0,
+      "cd": 0.0,
+      "pwd": 0.0,
+      "goto": 0.0
+    },
+    "totals": {
+      "lexicon": {
+        "success_runs_count": 0,
+        "fail_runs_count": 18
+      },
+      "find_file": {
+        "success_runs_count": 0,
+        "fail_runs_count": 7
+      },
+      "ls": {
+        "success_runs_count": 0,
+        "fail_runs_count": 130
+      },
+      "open": {
+        "success_runs_count": 0,
+        "fail_runs_count": 37
+      },
+      "scroll_up": {
+        "success_runs_count": 0,
+        "fail_runs_count": 9
+      },
+      "edit": {
+        "success_runs_count": 0,
+        "fail_runs_count": 63
+      },
+      "create": {
+        "success_runs_count": 0,
+        "fail_runs_count": 6
+      },
+      "python": {
+        "success_runs_count": 0,
+        "fail_runs_count": 18
+      },
+      "scroll_down": {
+        "success_runs_count": 0,
+        "fail_runs_count": 6
+      },
+      "search_dir": {
+        "success_runs_count": 0,
+        "fail_runs_count": 11
+      },
+      "array": {
+        "success_runs_count": 0,
+        "fail_runs_count": 1
+      },
+      "rm": {
+        "success_runs_count": 0,
+        "fail_runs_count": 4
+      },
+      "submit": {
+        "success_runs_count": 0,
+        "fail_runs_count": 6
+      },
+      "cd": {
+        "success_runs_count": 0,
+        "fail_runs_count": 2
+      },
+      "pwd": {
+        "success_runs_count": 0,
+        "fail_runs_count": 23
+      },
+      "goto": {
+        "success_runs_count": 0,
+        "fail_runs_count": 2
+      }
+    }
+  },
+  "common_errors": [
+    {
+      "error": "No such file or directory",
+      "count": 27
+    },
+    {
+      "error": "SyntaxError: '(' was never closed",
+      "count": 12
+    },
+    {
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://api.memset.com/v1/json/dns.zone_domain_info?domain=example.com",
+      "count": 10
+    },
+    {
+      "error": "IndentationError: unexpected indent",
+      "count": 6
+    },
+    {
+      "error": "Syntax error",
+      "count": 3
+    },
+    {
+      "error": "AttributeError: 'ConfigResolver' object has no attribute 'get'",
+      "count": 3
+    },
+    {
+      "error": "HTTPError: 403 Client Error: Forbidden for url: https://api.memset.com/v1/json/dns.zone_domain_info",
+      "count": 3
+    },
+    {
+      "error": "SyntaxError: closing parenthesis '}' does not match opening parenthesis '('",
+      "count": 3
+    },
+    {
+      "error": "TypeError: can only concatenate str (not \"NoneType\") to str",
+      "count": 3
+    },
+    {
+      "error": "HTTPError: 401 Client Error: Unauthorized for url: https://api.memset.com/v1/json/dns.zone_domain_info?domain=example.com",
+      "count": 3
+    }
+  ],
+  "tool_error_mapping": {
+    "lexicon": {
+      "HTTPError: 403 Client Error: Forbidden for url: https://api.memset.com/v1/json/dns.zone_domain_info?domain=example.com": 9,
+      "TypeError: can only concatenate str (not \"NoneType\") to str": 3,
+      "AttributeError: 'ConfigResolver' object has no attribute 'get'": 2,
+      "AttributeError: 'ConfigResolver' object has no attribute 'auth_token'": 1,
+      "HTTPError: 401 Client Error: Unauthorized for url: https://api.memset.com/v1/json/dns.zone_domain_info?domain=example.com": 3
+    },
+    "open": {
+      "No such file or directory": 1
+    },
+    "python": {
+      "ImportError: cannot import name 'Config' from 'lexicon.config' (/lexicon/lexicon/config.py)": 2,
+      "ModuleNotFoundError: No module named 'lexicon.config.sources'; 'lexicon.config' is not a package": 1,
+      "AttributeError: 'ConfigResolver' object has no attribute 'get'": 1,
+      "HTTPError: 403 Client Error: Forbidden for url: https://api.memset.com/v1/json/dns.zone_domain_info": 3,
+      "No such file or directory": 1,
+      "ModuleNotFoundError: No module named 'lexicon.logger'": 1,
+      "HTTPError: 403 Client Error: Forbidden for url: https://api.memset.com/v1/json/dns.zone_domain_info?domain=example.com": 1,
+      "AttributeError: 'str' object has no attribute 'get'": 1
+    },
+    "edit": {
+      "Syntax error": 3,
+      "IndentationError: unexpected indent": 6,
+      "IndentationError: expected an indented block after function definition on line 25": 1,
+      "SyntaxError: '(' was never closed": 12,
+      "SyntaxError: closing parenthesis '}' does not match opening parenthesis '('": 3,
+      "IndentationError: expected an indented block after function definition on line 132": 1,
+      "SyntaxError: unmatched ']'": 1
+    },
+    "array": {
+      "SyntaxError: unmatched ']'": 1
+    },
+    "ls": {
+      "No such file or directory": 25
+    }
+  },
+  "anomalies": [
+    {
+      "type": "runaway_trajectory",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 92,
+      "description": "Trajectory exceeded limit with 93 turns."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 73,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 75,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 77,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 79,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 87,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 0,
+      "step_index": 89,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 1,
+      "step_index": 9,
+      "description": "Agent repeatedly received the same error: 'IndentationError: unexpected indent'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 1,
+      "step_index": 13,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 1,
+      "step_index": 15,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: '(' was never closed'."
+    },
+    {
+      "type": "repetitive_command_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 2,
+      "step_index": 22,
+      "description": "AI executed the same command 'scroll_up' 3 times in a row."
+    },
+    {
+      "type": "runaway_trajectory",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 6,
+      "step_index": 310,
+      "description": "Trajectory exceeded limit with 311 turns."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 6,
+      "step_index": 19,
+      "description": "Agent repeatedly received the same error: 'SyntaxError: closing parenthesis '}' does not match opening parenthesis '(''."
+    },
+    {
+      "type": "stuck_error_loop",
+      "instance_id": "AnalogJ__lexicon-336",
+      "traj_index": 6,
+      "step_index": 31,
+      "description": "Agent repeatedly received the same error: 'No such file or directory'."
+    }
+  ]
+}
