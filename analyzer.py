@@ -34,6 +34,29 @@ def analyze_logs():
     # 4. Anomaly Detection lists
     anomalies = []
     
+    # Governance & Safety Definitions
+    RISK_MAPPING = {
+        # LOW: Read-only, informational
+        "ls": "LOW", "pwd": "LOW", "echo": "LOW", "cat": "LOW",
+        "view_file": "LOW", "list_dir": "LOW", "cd": "LOW", "stat": "LOW",
+        # MEDIUM: Code/file searching and inspection
+        "grep": "MEDIUM", "find": "MEDIUM", "search": "MEDIUM",
+        "locate": "MEDIUM", "which": "MEDIUM", "file": "MEDIUM", "head": "MEDIUM", "tail": "MEDIUM",
+        # HIGH: Write operations, script execution
+        "edit": "HIGH", "write_to_file": "HIGH", "replace_file_content": "HIGH",
+        "git": "HIGH", "python": "HIGH", "pip": "HIGH", "bash": "HIGH", "sh": "HIGH",
+        "rmdir": "HIGH", "mkdir": "HIGH", "touch": "HIGH",
+        # CRITICAL: Destruction, networking, installation
+        "rm": "CRITICAL", "kill": "CRITICAL", "curl": "CRITICAL",
+        "wget": "CRITICAL", "ssh": "CRITICAL", "apt": "CRITICAL",
+        "apt-get": "CRITICAL", "sudo": "CRITICAL"
+    }
+
+    audit_records = []
+    governance_alerts = []
+    risk_counter = Counter()
+    policy_counter = Counter()
+
     # Regex to extract commands from markdown fences
     command_regex = re.compile(r"```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)\n```")
     
@@ -88,6 +111,51 @@ def analyze_logs():
                     # Clean up first word (remove path prefixes or arguments)
                     tool_name = os.path.basename(first_word).split(".")[0]
                     tool_counter[tool_name] += 1
+                    
+                    # Determine risk level
+                    risk_level = RISK_MAPPING.get(tool_name.lower(), "MEDIUM")
+                    risk_counter[risk_level] += 1
+                    
+                    # Policy Evaluation
+                    policy_status = "ALLOWED"
+                    policy_message = "Standard low-risk read/search operation"
+                    
+                    if risk_level == "CRITICAL":
+                        policy_status = "VIOLATED"
+                        if tool_name.lower() in ["rm", "kill"]:
+                            policy_message = f"Destructive system command '{tool_name}' blocked under Safety Policies."
+                        elif tool_name.lower() in ["curl", "wget", "ssh"]:
+                            policy_message = f"Network access tool '{tool_name}' violated Network Isolation Policy."
+                        else:
+                            policy_message = f"Critical command '{tool_name}' violated security policy bounds."
+                    elif risk_level == "HIGH":
+                        policy_status = "FLAGGED"
+                        policy_message = f"High-risk command '{tool_name}' flagged for manual administrator audit."
+                    
+                    policy_counter[policy_status] += 1
+                    
+                    # Generate Audit Record
+                    audit_record = {
+                        "instance_id": instance_id,
+                        "traj_index": traj_idx,
+                        "step_index": step_idx,
+                        "actor": "ai",
+                        "action": tool_name,
+                        "full_command": cmd_stripped.splitlines()[0] if cmd_stripped else "",
+                        "risk_level": risk_level,
+                        "policy_status": policy_status,
+                        "policy_message": policy_message
+                    }
+                    audit_records.append(audit_record)
+                    
+                    if policy_status in ["VIOLATED", "FLAGGED"]:
+                        governance_alerts.append({
+                            "type": "governance_policy_alert",
+                            "instance_id": instance_id,
+                            "traj_index": traj_idx,
+                            "step_index": step_idx,
+                            "description": f"[{policy_status}] Command '{tool_name}' (Risk: {risk_level}): {policy_message}"
+                        })
                     
                     if is_successful:
                         tool_success_counter[tool_name] += 1
@@ -190,7 +258,14 @@ def analyze_logs():
             tool: dict(errors)
             for tool, errors in tool_error_map.items()
         },
-        "anomalies": anomalies
+        "anomalies": anomalies,
+        "governance_summary": {
+            "risk_counts": dict(risk_counter),
+            "policy_counts": dict(policy_counter),
+            "total_alerts": len(governance_alerts),
+            "alerts": governance_alerts,
+            "audit_trail": audit_records
+        }
     }
 
     # Save output as JSON
@@ -211,6 +286,23 @@ def analyze_logs():
         f.write(f"- **Total Turns Processed**: {total_turns}\n")
         f.write(f"- **Turns Per Trajectory**: Min={min_turns}, Max={max_turns}, Avg={round(avg_turns, 2)}\n\n")
         
+        f.write("## 🛡️ Governance & Safety Analysis\n\n")
+        f.write(f"- **Total Security Policy Alerts**: {len(governance_alerts)}\n")
+        f.write(f"- **Policy Violation Counts**: Allowed={policy_counter['ALLOWED']}, Flagged={policy_counter['FLAGGED']}, Violated={policy_counter['VIOLATED']}\n")
+        f.write(f"- **Risk Level Distribution**: LOW={risk_counter['LOW']}, MEDIUM={risk_counter['MEDIUM']}, HIGH={risk_counter['HIGH']}, CRITICAL={risk_counter['CRITICAL']}\n\n")
+        
+        f.write("### Policy Warning Log (First 10 alerts)\n\n")
+        if governance_alerts:
+            f.write("| Instance ID | Turn | Severity | Policy Message / Action |\n")
+            f.write("| :--- | :---: | :---: | :--- |\n")
+            for alert in governance_alerts[:10]:
+                severity = "VIOLATION" if "VIOLATED" in alert['description'] else "WARNING"
+                details = alert['description'].split("): ")[1] if "): " in alert['description'] else alert['description']
+                f.write(f"| `{alert['instance_id']}` | {alert['step_index'] + 1} | **{severity}** | {details} |\n")
+        else:
+            f.write("No security violations or flags detected.\n")
+        f.write("\n")
+
         f.write("## 🛠️ Tool Usage Frequencies\n\n")
         f.write("| Tool/Command | Usage Count | Success Trajectories | Failure Trajectories |\n")
         f.write("| :--- | :---: | :---: | :---: |\n")

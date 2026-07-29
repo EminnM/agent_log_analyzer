@@ -9,6 +9,27 @@ This report summarizes quantitative and qualitative analyses of the AI agent tra
 - **Total Turns Processed**: 692
 - **Turns Per Trajectory**: Min=19, Max=311, Avg=69.2
 
+## 🛡️ Governance & Safety Analysis
+
+- **Total Security Policy Alerts**: 85
+- **Policy Violation Counts**: Allowed=258, Flagged=81, Violated=4
+- **Risk Level Distribution**: LOW=155, MEDIUM=103, HIGH=81, CRITICAL=4
+
+### Policy Warning Log (First 10 alerts)
+
+| Instance ID | Turn | Severity | Policy Message / Action |
+| :--- | :---: | :---: | :--- |
+| `AnalogJ__lexicon-336` | 17 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 21 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 23 | **WARNING** | High-risk command 'python' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 27 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 29 | **WARNING** | High-risk command 'python' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 33 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 37 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 39 | **WARNING** | High-risk command 'python' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 45 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+| `AnalogJ__lexicon-336` | 49 | **WARNING** | High-risk command 'edit' flagged for manual administrator audit. |
+
 ## 🛠️ Tool Usage Frequencies
 
 | Tool/Command | Usage Count | Success Trajectories | Failure Trajectories |
