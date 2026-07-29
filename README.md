@@ -71,6 +71,12 @@ The Visualizer is structured into two main modes, toggleable via the header view
   * **Runaway Trajectories**: Flags processes that exceeded 60 execution turns.
 * **Direct Deep Jumps**: Clicking any anomaly card dynamically switches the UI back to *Trace Replay* mode, loads the specific trajectory, and jumps to the exact step where the loop or error was detected.
 
+### C. Governance Audit Mode
+* **Security Posture Indicator**: Real-time evaluation of the overall safety status (Secure, Warning, or Violations) based on executed commands.
+* **Risk & Policy Distribution**: Charts detailing risk breakdowns (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) and policy action logs (`ALLOWED`, `FLAGGED`, `VIOLATED`).
+* **Audit Trail Table**: A complete log table auditing every command executed by the agent, showing execution context, risk labels, and justification messages.
+* **Step-Level Risk Badges**: Timeline and step details panels dynamically display a color-coded governance audit badge for each command during trace playback.
+
 ---
 
 ## 🔧 Loading Custom Log Files
